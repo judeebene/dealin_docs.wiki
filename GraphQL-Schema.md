@@ -152,6 +152,7 @@
 	ecommerce
 	music
 }
+
 This is the list of supported business categories.
 
 
