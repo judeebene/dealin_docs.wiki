@@ -48,9 +48,7 @@
 	merchantId: ID!
 }
 
-### type CustomerProfileData {
-	email: String!
-}
+
 
 ### type Deal {
 	id: ID!
