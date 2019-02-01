@@ -1,6 +1,6 @@
-# DealIN platform Authentication/Authorization flow
+# DealIN platform customer request authentication/authorization flow
 ## Valid JWT
-
+![](https://github.com/judeebene/dealin_docs/blob/master/auth-valid-jwt.png)
 ## Invalid JWT, use of wallet password
 
 ## General principles regarding the DealIN customer app. wallet password
