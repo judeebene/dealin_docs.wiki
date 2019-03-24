@@ -17,7 +17,7 @@
 A merchant creating a deal for a total supply of tokens of 10,000, with 10 milestones per reward, and  a reward worth 50 points will have a possible total number of rewards of  10,000/50 = 200 rewards, and each milestone will move five points (5=50/10).
 
 ## Flows for Smart Contract Interface
-
+![Wallet initialisation flow part](https://github.com/judeebene/dealin_docs/blob/master/walletcreation_20190201.png)
 
 ### Action details
 #### createDeal()
