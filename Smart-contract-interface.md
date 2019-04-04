@@ -67,7 +67,7 @@ Action authenticated by a customer account to transfer reward tokens tokens back
 
 |Parameter|Description|
 |--|--|
-|**nBRewards**|Number of rewards to be redeemed.|
+|**nbRewards**|Number of rewards to be redeemed.|
 |**symbol**|Symbol of the loyalty point|
 
 #### transferDealReward()
@@ -76,6 +76,20 @@ Action authenticated by a customer account to transfer reward tokens tokens to a
 
 |Parameter|Description|
 |--|--|
-|**nBRewards**|Number of rewards to be transferred.|
+|**nbRewards**|Number of rewards to be transferred.|
 |**customerAcct**|Destination customer account.|
+|**symbol**|Symbol of the loyalty point|
+
+#### getMilestoneBalance()
+A customer authenticated action to get the balance of accrued milestones.
+|Parameter|Description|
+|--|--|--|
+|**customerAcct**|Customer account.|
+|**symbol**|Symbol of the loyalty point|
+
+#### getRewardBalance()
+A customer authenticated action to get the balance of accrued rewards.
+|Parameter|Description|
+|--|--|--|
+|**customerAcct**|Customer account.|
 |**symbol**|Symbol of the loyalty point|
