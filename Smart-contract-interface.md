@@ -81,6 +81,7 @@ Action authenticated by a customer account to transfer reward tokens tokens to a
 |**symbol**|Symbol of the loyalty point|
 
 #### getTokenBalance()
+
 A merchant authenticated action to get the balance of loyalty tokens not yet distributed.
 |Parameter|Description|
 |--|--|
@@ -88,6 +89,7 @@ A merchant authenticated action to get the balance of loyalty tokens not yet dis
 |**symbol**|Symbol of the loyalty point|
 
 #### getMilestoneBalance()
+
 A customer authenticated action to get the balance of accrued milestones.
 |Parameter|Description|
 |--|--|
@@ -95,6 +97,7 @@ A customer authenticated action to get the balance of accrued milestones.
 |**symbol**|Symbol of the loyalty point|
 
 #### getRewardBalance()
+
 A customer authenticated action to get the balance of accrued rewards.
 |Parameter|Description|
 |--|--|
