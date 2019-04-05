@@ -30,7 +30,7 @@ Action authenticated by the platform account to create a new loyalty token for a
 |**totalSupply**|Total supply of tokens to be issues|
 |**milestones**|Number of visits to be granted reward|
 |**reward**|Number of points in final reward|
-|**milestone**|Number of visits to be granted reward|
+|**nbTokensInMilestone**|Number of loyalty tokens in a milestone|
 |**symbol**|Symbol of loyalty point|
 
 #### startDealExpiryTimer()
