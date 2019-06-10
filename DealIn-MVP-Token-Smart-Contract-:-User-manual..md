@@ -347,3 +347,28 @@ The grant deal milstones example above uses the test deal loyalty token `ABC` cr
     ```
     1000.0000 ABC
     ```
+
+###### NB:
+* `nbMilestones` must be greater than zero.
+* `customerAcct` must be an existing valid EOS.IO account.
+* `dealSym` must be a valid symbol code.
+
+#### Transfer deal rewards.
+
+> Action authenticated by a customer account to transfer reward tokens tokens to another customer account.
+
+###### Overview.
+
+| Action Name     | Action Dealin Docs Name | Type                        |
+|:----------------|:------------------------|:----------------------------|
+| `transferrwds`  | `transferDealReward()`  | `Dln::Token::TransferRwds`  |
+
+###### Params.
+
+| Name                  | Type                 | Description                              |
+|:----------------------|:---------------------|:-----------------------------------------|
+| `from`                | `eosio::name`        | Sender customer account                  |
+| `to`                  | `eosio::name`        | Receiver customer account                |
+| `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty point              |
+| `nbRewards`           | `uint64_t`           | Number of rewards to be transferred      |
+ 
