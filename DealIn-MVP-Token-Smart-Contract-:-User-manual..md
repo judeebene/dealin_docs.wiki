@@ -1,5 +1,3 @@
-## DealIn MVP Token Smart Contract : User manual.
-
 ### Table of contents.
 
   * [System requirements](#system-requirements)
