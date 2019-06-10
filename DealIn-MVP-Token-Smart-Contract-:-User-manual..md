@@ -221,7 +221,7 @@ Output.
   * The values of `totalSupply`, `milestones` and `nbTokensInMilestone` must always be greater than zero.
   * The `dealSym` must be a valid EOS.IO symbol code.
   
-    In EOS.IO terms, as `asset` is described by 2 properties: an amount, a symbol. A symbol on the other hand can be broken down into `precision` and a `symbol code`. A symbol code is a string comprised of uppercase letters only and with a maximum length of 7. For example, in `1000.0000 ABC`, `ABC` is the symbol code, `1000` is the amount and `ABC` combined with a precision of `4` makes up the `symbol`.
+    In EOS.IO terms, an `asset` is described by 2 properties: an amount, a symbol. A symbol on the other hand can be broken down into `precision` and a `symbol code`. A symbol code is a string comprised of uppercase letters only and with a maximum length of 7. For example, in `1000.0000 ABC`, `ABC` is the symbol code, `1000` is the amount and `ABC` combined with a precision of `4` makes up the `symbol`.
 
 #### Grant deal milestones.
 
