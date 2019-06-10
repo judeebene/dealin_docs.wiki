@@ -1,0 +1,351 @@
+## DealIn MVP Token Smart Contract : User manual.
+
+### Table of contents.
+
+  * [System requirements](#system-requirements)
+  * [Obtain Contract Source, Compile and Deploy](#obtain-contract-source-compile-and-deploy)
+  * [Tables](#tables)
+    * [Account](#account)
+    * [Deal](#deal)
+    * [Milestone](#milestone)
+    * [Reward](#reward)
+  * [Actions](#actions)
+    * [Create a deal](#create-a-deal)
+      * [Overview](#overview)
+      * [Params](#params)
+      * [Usage](#usage)
+    * [Grant deal milestones](#grant-deal-milestones)
+      * [Overview](#overview-1)
+      * [Params](#params-1)
+      * [Usage](#usage-1)
+
+### System requirements.
+
+
+This Smart Contract has been developed and tested on Linux only (Fedora 29). For more information on all supported platforms, go to  this [EOS introductory tutorial](https://developers.eos.io/eosio-home/docs/introduction). To build and deploy the smart contract, the following versions of [eosio](https://github.com/EOSIO/eos) and [eosio.cdt](https://github.com/EOSIO/eosio.cdt) are required.
+
+|           | version     | Installation                                            |
+|:----------|:------------|:--------------------------------------------------------|
+| eosio     | v1.7.1+     | [go to](https://github.com/EOSIO/eos)                   |
+| eosio.cdt | v1.6.1+     | [go to](https://github.com/EOSIO/eosio.cdt/tree/v1.6.1) |
+
+
+### Obtain Contract Source, Compile and Deploy.
+
+
+Navigate to your contracts directory.
+
+`cd CONTRACTS_DIR`
+
+Pull the source.
+
+`git clone https://github.com/judeebene/dln.token.git`
+
+This is a private repository, so if you are not able to obtain the source code, contact [Jude](https://github.com/judeebene) for assistance.
+
+Compile the smart contract source code.
+
+`cd ./dln.token/`
+
+Then
+
+`make`
+
+Before the smart contract is deployed, an EOS.IO account to deploy the SC to is created first. Follow this [guideline](https://developers.eos.io/eosio-home/docs/accounts-1) on how to create accounts on the EOS.IO blockchain. You don't have to deploy the smart contract to use it, since the SC has already been deployed on Jungle Testnet using `dealination2` account. [Go to](https://jungle.bloks.io/account/dealination2) to view the contract's ABI, actions, action params and blocks. To deploy the SC on any EOS blockchain network, use the following commands.
+
+`cd CONTRACTS_DIR/dln.token/`
+
+`cleos --url <EOSIO_BLOCKCHAIN_NODE_URL> set contract <CONTRACT_ACCT> .`
+
+For example.
+
+`cd /home/sudo_su/vrubben/projects/shareqube/dln.token/`
+
+`cleos --url http://node.dealin.io:1888 set contract dealination2 .`
+
+Output.
+
+```
+Reading WASM from /home/sudo_su/vrubben/projects/shareqube/dln.token/dln.token.wasm...
+Publishing contract...
+executed transaction: 8f9b955d45e44839ae041f871d9769c59d555b00cd5c58291c178297f3779475  15824 bytes  4646 us
+#         eosio <= eosio::setcode               {"account":"dealination2","vmtype":0,"vmversion":0,"code":"0061736d0100000001ee012560000060057f7e7f7...
+#         eosio <= eosio::setabi                {"account":"dealination2","abi":"0e656f73696f3a3a6162692f312e31000d074163636f756e7400010762616c616e6...
+warning: transaction executed locally, but may not be confirmed by the network yet         ]
+```
+
+After this step, you can now interact with the SC contract by pushing actions.
+
+### Tables.
+
+Before interacting with the SC, it's good to understand the structure of the Multi index tables in which SC data will be stored. For more details on how EOS.IO Multi index tables work and why they are used, [go to](https://developers.eos.io/eosio-cpp/docs/using-multi-index-tables).
+
+##### Account
+
+Tracks the balance of a single asset belonging to a single EOS.IO account.
+
+| Column name | Type           | Description           |
+|:------------|:---------------|:----------------------|
+| `balance`   | `eosio::asset` | Token account balance |
+
+##### Deal
+
+Describes a token that is created by the platform account and issued to a merchant account. The merchant account then distributes  the token to customer accounts by granting milestone points for each customer for each time the customer visits the platform for that specific `deal`.
+
+| Column name              | Type                    | Description                                                             |
+|:-------------------------|:------------------------|:------------------------------------------------------------------------|
+| `supply`                 | `eosio::asset`          | Available total balance of tokens in circulation                        |
+| `max_supply`             | `eosio::asset`          | Maximum amount of tokens that can ever be in circulation                |
+| `issuer`                 | `eosio::name`           | Merchant EOS account that manages this deal                             |
+| `nb_tokens_in_milestone` | `eosio::asset`          | No. of tokens transferred to a customer acct for each milestone granted |
+| `milestones`             | `uint64_t`              | No. of milestones for each deal reward                                  |
+| `is_deal_expired`        | `bool`                  | A flag set at the time of deal expiry                                   |
+| `are_rewards_expired`    | `bool`                  | A flag set on the event of deal rewards expiry                          |
+| `created_at`             | `eosio::time_point_sec` | A deal creation timestamp                                               |
+| `deal_expiry_date`       | `eosio::time_point_sec` | Date and time the deal is expected to expire                            |
+| `rewards_expiry_date`    | `eosio::time_point_sec` | Date and time the deal rewards are expected to expire                   |
+
+##### Milestone
+
+Tracks the balance of milestone points for a specific deal. These milestone points belong to a specific customer account.
+
+| Column name     | Type                 | Description                                                       |
+|:----------------|:---------------------|:------------------------------------------------------------------|
+| `balance`       | `uint64_t`           | milestone points balance                                          |
+| `deal_symbol`   | `eosio::symbol_code` | The symbol of the deal                                            |
+| `customer_acct` | `eosio::name`        | A valid EOS.IO account associated with a DealIn platform customer |
+
+##### Reward.
+
+Whenever milestone points accunnulate to certain defined levels, they are converted to rewards automatically. Each rewards balance is associated with a single customer account and deal.
+
+| Column name     | Type                 | Description                                                       |
+|:----------------|:---------------------|:------------------------------------------------------------------|
+| `balance`       | `uint64_t`           | rewards balance                                                   |
+| `deal_symbol`   | `eosio::symbol_code` | The symbol of the deal                                            |
+| `customer_acct` | `eosio::name`        | A valid EOS.IO account associated with a DealIn platform customer |
+
+
+### Actions.
+
+Actions are ways of interacting with smart contracts deployed on EOS.IO blockchain networks.
+
+#### Create a Deal
+
+> Action authenticated by the platform account to create a new loyalty token for a given merchant.
+
+###### Overview
+
+| Action Name     | Action Dealin Docs Name | Type                        |
+|:----------------|:------------------------|:----------------------------|
+| `createdeal`    | `createDeal()`          | `Dln::Token::CreateDeal`    |
+
+###### Params
+
+| Name                  | Type                 | Description                                                       |
+|:----------------------|:---------------------|:------------------------------------------------------------------|
+| `merchantAcct`        | `eosio::name`        | A valid EOS.IO account name associated with a merchant            |
+| `totalSupply`         | `uint64_t`           | Total supply of tokens to be issues                               |
+| `milestones`          | `uint64_t`           | Number of visits to be granted reward                             |
+| `nbTokensInReward`    | `uint64_t`           | Number of points in final reward                                  |
+| `nbTokensInMilestone` | `uint64_t`           | Number of loyalty tokens in a milestone                           |
+| `dealSym`             | `eosio::symbol_code` | Symbol of loyalty point                                           |
+
+###### Usage
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> createdeal '["<MERCHANT_ACCOUNT>", <TOTAL_SUPPLY>, MILESTONES, NB_OF_TOKENS_IN_MILESTONE, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
+```
+
+For example.
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 createdeal '["merchant1234", 100000, 40, 100, "ABC"]' -p dealination2@active
+```
+
+Output.
+
+```
+executed transaction: 92fa4b040e914736b998afb4de10ef13cce765a833509d2103814e7a67ef20ae  136 bytes  541 us
+#  dealination2 <= dealination2::createdeal     {"merchantAcct":"merchant1234","totalSupply":100000,"milestones":40,"nbTokensInMilestone":100,"dealS...
+warning: transaction executed locally, but may not be confirmed by the network yet         ] 
+```
+
+Get the details of the newly created Deal.
+
+`cleos --url http://node.dealin.io:1888 get table <PLATFORM_ACCOUNT> <DEAL_SYMBOL> stat`
+
+For example.
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+Output.
+
+```
+{
+  "rows": [{
+      "supply": "100000.0000 ABC",
+      "max_supply": "100000.0000 ABC",
+      "issuer": "merchant1234",
+      "nb_tokens_in_milestone": "100.0000 ABC",
+      "milestones": 40,
+      "is_deal_expired": 0,
+      "are_rewards_expired": 0,
+      "created_at": "2019-06-08T22:44:12",
+      "deal_expiry_date": "1970-01-01T00:00:00",
+      "rewards_expiry_date": "1970-01-01T00:00:00"
+    }
+  ],
+  "more": false
+}
+```
+
+A newly created deal affects `merchantAcct` (issuer) account balance positively by an amount equivalent to the deal's total token supply.
+
+Check merchant token account balance.
+
+`cleos --url http://node.dealin.io:1888 get currency balance <PLATFORM_ACCOUNT> <MERCHANT_ACCOUNT> <DEAL_SYMBOL>`
+
+For example.
+
+`cleos --url http://node.dealin.io:1888 get currency balance dealination2 merchant1234 ABC`
+
+Output.
+
+`100000.0000 ABC`
+
+###### NB:
+  * This transaction must be signed by the platform account.
+  * `merchantAcct` must be a valid EOS.IO account name.
+  * The expression `totalSupply % (milestones * nbTokensInMilestone)` must always return a whole number because the number of rewards cannot be fractional.
+  * The values of `totalSupply`, `milestones` and `nbTokensInMilestone` must always be greater than zero.
+  * The `dealSym` must be a valid EOS.IO symbol code.
+  
+    In EOS.IO terms, as `asset` is described by 2 properties: an amount, a symbol. A symbol on the other hand can be broken down into `precision` and a `symbol code`. A symbol code is a string comprised of uppercase letters only and with a maximum length of 7. For example, in `1000.0000 ABC`, `ABC` is the symbol code, `1000` is the amount and `ABC` combined with a precision of `4` makes up the `symbol`.
+
+#### Grant deal milestones.
+
+> Action authenticated by the merchant account to transfer milestones tokens to a participant customer account.
+
+###### Overview.
+
+| Action Name     | Action Dealin Docs Name | Type                        |
+|:----------------|:------------------------|:----------------------------|
+| `grantdealmns`  | `grantDealMilestones()` | `Dln::Token::GrantDealMns`  |
+
+###### Params
+
+| Name                  | Type                 | Description                                                       |
+|:----------------------|:---------------------|:------------------------------------------------------------------|
+| `customerAcct`        | `eosio::name`        | Participant customer account.                                     |
+| `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
+| `nbMilestones`        | `uint64_t`           | Number of milestones to be granted.                               |
+
+###### Usage
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 grantdealmns '["<RECEIVER_CUSTOMER_ACCT>", "<LOYALTY_TOKEN_SYMBOL", <NB_OF_MILESTONE_POINTS]' -p <LOYALTY_TOKEN_ISSUER_MERCHANT_ACCT>@active
+```
+
+For example.
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 grantdealmns '["customer1234", "ABC", 10]'  -p merchant1234@active
+```
+
+Output.
+
+```
+executed transaction: f90c12320eaec88733a70a37156b8ec3d9e80067c7a0199b6f2e3574ca09a76c  120 bytes  1395 us
+#  dealination2 <= dealination2::grantdealmns   {"customerAcct":"customer1234","dealSym":"ABC","nbMilestones":10}
+#  dealination2 <= dealination2::transfer       {"from":"merchant1234","to":"customer1234","quantity":"1000.0000 ABC","memo":"Milestone loyalty poin...
+#  merchant1234 <= dealination2::transfer       {"from":"merchant1234","to":"customer1234","quantity":"1000.0000 ABC","memo":"Milestone loyalty poin...
+#  customer1234 <= dealination2::transfer       {"from":"merchant1234","to":"customer1234","quantity":"1000.0000 ABC","memo":"Milestone loyalty poin...
+warning: transaction executed locally, but may not be confirmed by the network yet         ] 
+```
+
+This action affects the merchant and participant customer account balances. An amount of loyalty tokens equivalent to the `number of milestone points passed to the action as (nbMilestones)` multiplied by the deal's `number of loyalty tokens per milestone (nb_tokens_in_milestone)` is transferred from the merchant's account to the participant customer's account.
+
+Other effects of this action are:
+  * Increments the deal milestone points balance for that participant account by `nbMilestones`.
+  * If the accummulated milestone points exceed the deal's specified number of milestones per reward, an amount of milestones equivalent to `all milestone points that are convertable to rewards` is deducted from the customer's deal milestone points balance and converted to rewards. 
+  
+The grant deal milstones example above uses the test deal loyalty token `ABC` created in the [Create a deal](#create-a-deal) section above. To confirm that the action effected the expected changes, let's look at:
+  * the milestone points balance for participant customer account `customer1234`.
+  
+    Get milestone balances for all customer milestone points accounts.
+    ```
+    cleos --url http://node.dealin.io:1888 get table <PLATFORM_ACCOUNT_NAME> <PLATFORM_ACCOUNT_NAME> milestones --index 3 --key-type i64 --upper <CUSTOMER_ACCOUNT_NAME> --lower <CUSTOMER_ACCOUNT_NAME>
+    ```
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 3 --key-type i64 --upper customer1234 --lower customer1234
+    ```
+    
+    Output.
+    
+    ```
+    {
+      "rows": [{
+          "id": 0,
+          "deal_symbol": "ABC",
+          "customer_acct": "customer1234",
+          "balance": 10
+        }
+      ],
+      "more": false
+    }
+    ```
+  * the rewards balance for participant customer account `customer1234`.
+    Get rewards balances for all customer rewards accounts.
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get table <PLATFORM_ACCOUNT_NAME> <PLATFORM_ACCOUNT_NAME> rewards --index 3 --key-type i64 --upper <CUSTOMER_ACCOUNT_NAME> --lower <CUSTOMER_ACCOUNT_NAME>
+    ```
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --upper customer1234 --lower customer1234
+    ```
+    
+    Output.
+    ```
+    {
+      "rows": [],
+      "more": false
+    }
+    ```
+  * the loyalty token's (`ABC`) balance for merchant account `merchant1234`.
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get currency balance <PLATFORM_ACCOUNT_NAME> <MERCHANT_ACCOUNT_NAME> <LOYALTY_TOKEN_SYMBOL>
+    ```
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get currency balance dealination2 merchant1234 ABC
+    ```
+    
+    Output.
+    ```
+    99000.0000 ABC
+    ```
+    
+    The value above (`99000.0000 ABC`) is a result of deducting, `no. of loyalty tokens in a milestone (100.0000 ABC)` multiplied by the `number of granted milestones (10)`, from the initail merchant's loyalty tokens balance, `100000.0000 ABC`.
+
+  * customer loyalty tokens balance.
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get currency balance <PLATFORM_ACCOUNT_NAME> <CUSTOMER_ACCOUNT_NAME> <LOYALTY_TOKEN_SYMBOL>
+    ```
+    
+    ```
+    cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC
+    ```
+    
+    Output.
+    ```
+    1000.0000 ABC
+    ```
