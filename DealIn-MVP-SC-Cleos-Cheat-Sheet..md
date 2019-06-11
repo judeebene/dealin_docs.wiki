@@ -45,4 +45,35 @@ Output.
 
 ##### Deals table.
 
+| Actual Multi-Index table name | Scope         |
+|:------------------------------|:--------------|
+| `stat`                        | A deal symbol |
 
+`cleos --url http://node.dealin.io:1888 get table dealination2 <SCOPE> stat`
+
+For example.
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+Output.
+
+```
+{
+  "rows": [{
+      "supply": "100000.0000 ABC",
+      "max_supply": "100000.0000 ABC",
+      "issuer": "merchant1234",
+      "nb_tokens_in_milestone": "100.0000 ABC",
+      "milestones": 40,
+      "is_deal_expired": 0,
+      "are_rewards_expired": 0,
+      "created_at": "2019-06-08T22:44:12",
+      "deal_expiry_date": "1970-01-01T00:00:00",
+      "rewards_expiry_date": "1970-01-01T00:00:00"
+    }
+  ],
+  "more": false
+}
+```
+
+##### Milestones table.
