@@ -9,13 +9,13 @@
 | `scope`          | TEXT               |
 | `table`          | TEXT               |
 
-**full cleos command**
+full cleos command for viewing table data.
 
 `cleos --url http://node.dealin.io:1888 get table <PLATFORM_ACCOUNT> <SCOPE> <TABLE_NAME>`
 
 Use `dealination2` as the PLATFORM_ACCOUNT.
 
-##### Account table.
+##### Accounts table.
 
 | Actual Multi-Index table name | Scope                                                                            |
 |:------------------------------|:---------------------------------------------------------------------------------|
@@ -42,3 +42,7 @@ Output.
   "more": false
 }
 ```
+
+##### Deals table.
+
+
