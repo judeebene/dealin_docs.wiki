@@ -360,7 +360,7 @@ This action affects two customer token balance accounts (`from` to `to` EOS.IO a
 
 ##### Overview.
 
-| Action Name     | Action Dealin Docs Name | Type                        |
+| Action Name     | Dealin Docs Action Name | Type                        |
 |:----------------|:------------------------|:----------------------------|
 | `transferrwds`  | `transferDealReward()`  | `Dln::Token::TransferRwds`  |
 
@@ -380,6 +380,16 @@ This action affects two customer token balance accounts (`from` to `to` EOS.IO a
 ```
 cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds ["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL", NB_OF_REWARDS] -p <SENDER_CUSTOMER_ACCOUNT>@active
 ```
+
+For example.
+
+In this example, 2 customer accounts, `customer1234` and `customer2345`, and deal `ABC` are used. Before pushing the action, lets check the current rewards and token balances for both accounts.
+
+* sender account : `customer1234`
+  * `ABC` token balance.
+. . .`cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+. . .`21000.0000 ABC`
+  * rewards balances.
 
 
 
