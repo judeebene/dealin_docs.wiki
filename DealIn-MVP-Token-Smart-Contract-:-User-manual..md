@@ -72,7 +72,7 @@ executed transaction: 8f9b955d45e44839ae041f871d9769c59d555b00cd5c58291c178297f3
 warning: transaction executed locally, but may not be confirmed by the network yet         ]
 ```
 
-After this step, you can now interact with the SC contract by pushing actions.
+After this step, you can now interact with the SC by pushing actions.
 
 ### Tables.
 
