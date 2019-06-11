@@ -1,4 +1,4 @@
-### Table of contents.
+## Table of contents.
 
   * [System requirements](#system-requirements)
   * [Obtain Contract Source, Compile and Deploy](#obtain-contract-source-compile-and-deploy)
@@ -16,6 +16,10 @@
       * [Overview](#overview-1)
       * [Params](#params-1)
       * [Usage](#usage-1)
+
+
+***
+
 
 ### System requirements.
 
