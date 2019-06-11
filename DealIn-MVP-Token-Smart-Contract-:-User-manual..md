@@ -49,7 +49,7 @@ Then
 
 `make`
 
-Before the smart contract is deployed, an EOS.IO account to deploy the SC to is created first. Follow this [guideline](https://developers.eos.io/eosio-home/docs/accounts-1) on how to create accounts on the EOS.IO blockchain. You don't have to deploy the smart contract to use it, since the SC has already been deployed on Jungle Testnet using `dealination2` account. [Go to](https://jungle.bloks.io/account/dealination2) to view the contract's ABI, actions, action params and blocks. To deploy the SC on any EOS blockchain network, use the following commands.
+Before the smart contract is deployed, an EOS.IO account to deploy the SC to is created first. Follow this [guideline](https://developers.eos.io/eosio-home/docs/accounts-1) on how to create accounts on the EOS.IO blockchain. You don't have to deploy the smart contract to use it, since the SC has already been deployed on Jungle Testnet using `dealination2` account. Go to [https://jungle.bloks.io/account/dealination2)](https://jungle.bloks.io/account/dealination2) to view the contract's ABI, actions, action params and blocks. To deploy the SC on any EOS blockchain network, use the following commands.
 
 `cd CONTRACTS_DIR/dln.token/`
 
@@ -76,7 +76,7 @@ After this step, you can now interact with the SC by pushing actions.
 
 ### Tables.
 
-Before interacting with the SC, it's good to understand the structure of the Multi index tables in which SC data will be stored. For more details on how EOS.IO Multi index tables work and why they are used, [go to](https://developers.eos.io/eosio-cpp/docs/using-multi-index-tables).
+Before interacting with the SC, it's good to understand the structure of the Multi index tables in which SC data will be stored. For more details on how EOS.IO Multi index tables work and why they are used, go to [https://developers.eos.io/eosio-cpp/docs/using-multi-index-tables](https://developers.eos.io/eosio-cpp/docs/using-multi-index-tables).
 
 ##### Account
 
@@ -132,13 +132,13 @@ Actions are ways of interacting with smart contracts deployed on EOS.IO blockcha
 
 > Action authenticated by the platform account to create a new loyalty token for a given merchant.
 
-###### Overview
+##### Overview
 
 | Action Name     | Action Dealin Docs Name | Type                        |
 |:----------------|:------------------------|:----------------------------|
 | `createdeal`    | `createDeal()`          | `Dln::Token::CreateDeal`    |
 
-###### Params
+##### Params
 
 | Name                  | Type                 | Description                                                       |
 |:----------------------|:---------------------|:------------------------------------------------------------------|
@@ -149,9 +149,7 @@ Actions are ways of interacting with smart contracts deployed on EOS.IO blockcha
 | `nbTokensInMilestone` | `uint64_t`           | Number of loyalty tokens in a milestone                           |
 | `dealSym`             | `eosio::symbol_code` | Symbol of loyalty point                                           |
 
-###### Usage
-
-**using positional arguments**
+##### Usage
 
 ```
 cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> createdeal '["<MERCHANT_ACCOUNT>", <TOTAL_SUPPLY>, MILESTONES, NB_OF_TOKENS_IN_MILESTONE, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
@@ -214,7 +212,7 @@ Output.
 
 `100000.0000 ABC`
 
-###### NB:
+##### NB:
   * This transaction must be signed by the platform account.
   * `merchantAcct` must be a valid EOS.IO account name.
   * The expression `totalSupply % (milestones * nbTokensInMilestone)` must always return a whole number because the number of rewards cannot be fractional.
@@ -227,13 +225,13 @@ Output.
 
 > Action authenticated by the merchant account to transfer milestones tokens to a participant customer account.
 
-###### Overview.
+##### Overview.
 
 | Action Name     | Action Dealin Docs Name | Type                        |
 |:----------------|:------------------------|:----------------------------|
 | `grantdealmns`  | `grantDealMilestones()` | `Dln::Token::GrantDealMns`  |
 
-###### Params
+##### Params
 
 | Name                  | Type                 | Description                                                       |
 |:----------------------|:---------------------|:------------------------------------------------------------------|
@@ -241,7 +239,7 @@ Output.
 | `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
 | `nbMilestones`        | `uint64_t`           | Number of milestones to be granted.                               |
 
-###### Usage
+##### Usage
 
 **using positional arguments**
 
@@ -348,22 +346,25 @@ The grant deal milstones example above uses the test deal loyalty token `ABC` cr
     1000.0000 ABC
     ```
 
-###### NB:
+##### NB:
+* This transaction must be signed by the merchant account that owns deal `dealSym`.
 * `nbMilestones` must be greater than zero.
 * `customerAcct` must be an existing valid EOS.IO account.
 * `dealSym` must be a valid symbol code.
 
 #### Transfer deal rewards.
 
-> Action authenticated by a customer account to transfer reward tokens tokens to another customer account.
+> Action authenticated by a customer account to transfer reward tokens to another customer account.
 
-###### Overview.
+This action affects two customer token balance accounts (`from` to `to` EOS.IO accounts). The same two customers' rewards balances are also affected. `from` token and reward balance reduces, whereas, `to` token and reward balance increases with the same amount.  
+
+##### Overview.
 
 | Action Name     | Action Dealin Docs Name | Type                        |
 |:----------------|:------------------------|:----------------------------|
 | `transferrwds`  | `transferDealReward()`  | `Dln::Token::TransferRwds`  |
 
-###### Params.
+##### Params.
 
 | Name                  | Type                 | Description                              |
 |:----------------------|:---------------------|:-----------------------------------------|
@@ -371,4 +372,19 @@ The grant deal milstones example above uses the test deal loyalty token `ABC` cr
 | `to`                  | `eosio::name`        | Receiver customer account                |
 | `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty point              |
 | `nbRewards`           | `uint64_t`           | Number of rewards to be transferred      |
+
+##### Usage
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds ["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL", NB_OF_REWARDS] -p <SENDER_CUSTOMER_ACCOUNT>@active
+```
+
+
+
+
+
+
+
  
