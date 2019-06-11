@@ -1,3 +1,13 @@
+## Table of Contents.
+
+* [View table data](#view-table-data)
+  * [Accounts table](#accounts-table)
+  * [Deals table](#deals-table)
+  * [Milestones table](#milestones-table)
+  * [Rewards table](#rewards-table)
+
+***
+
 #### View table data.
 `cleos --url http://node.dealin.io:1888 get table`
 
