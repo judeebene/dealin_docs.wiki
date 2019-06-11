@@ -77,3 +77,152 @@ Output.
 ```
 
 ##### Milestones table.
+
+| Actual Multi-Index table name | Scope            |
+|:------------------------------|:-----------------|
+| `milestones`                  | Platform account |
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 <SCOPE> milestones`
+
+The platform account will always be the SCOPE in the case of the `milestones` table. Therefore, the cleos command for viewing milestones data should be:
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones`
+
+There is one problem with scoping table data using the platform account: there will always be one scope, hence, the command above pulls all milestone balances for all customer accounts. I added 3 more `indexes` to address that
+problem.
+
+| Index number | Index name    | Description                          | Usage                                    |
+|:-------------|:--------------|:-------------------------------------|:-----------------------------------------|
+| 2            | `mbysymbol`   | Index table data using deal symbol.  | When grouping milestone balances by deal |
+| 3            | `mbycustomer` | Index table data using customer acct | When grouping milestone balances by customer acct|
+| 4            | `mbygroupids` | Index data by customer acct & deal symbol | Creates a unique key for each customer account and deal symbol |
+
+Used together with `--lower` and `--upper` cleos options, these indexes make it possible to fetch milestones balances for a single customer account or milestones balances for a single deal.
+
+**By Deal**
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT> milestones --index 2 --key-type i64 --lower <DEAL_SYMBOL> --upper <DEAL_SYMBOL>
+```
+
+For example.
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 2 --key-type i64 --lower ABC --upper ABC`
+
+Output.
+
+```
+  "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 10
+    }
+  ],
+  "more": false
+}
+```
+
+**By Customer account**
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT> milestones --index 3 --key-type i64 --lower <CUSTOMER_ACCOUNT> --upper <CUSTOMER_ACCOUNT>
+```
+
+For example.
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 3 --key-type i64 --lower customer1234 --upper customer1234
+```
+
+Output.
+
+```
+{
+  "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 10
+    }
+  ],
+  "more": false
+}
+```
+
+##### Rewards table.
+
+| Actual Multi-Index table name | Scope            |
+|:------------------------------|:-----------------|
+| `rewards`                     | Platform account |
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 <SCOPE> rewards`
+
+The milestones and the rewards tables are implemented in the same way in that, data is scoped using the platform account and they all have 3 secondary keys. The cleos command for viewing rewards table data should be:
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards`
+
+But just like in the case of milestones table data, this command pulls all rewards balances for all customer accounts. The table below provides a brief description of the secondary keys for table rewards.
+
+| Index number | Index name    | Description                          | Usage                                    |
+|:-------------|:--------------|:-------------------------------------|:-----------------------------------------|
+| 2            | `rbysymbol`   | Index table data using deal symbol.  | When grouping rewards balances by deal   |
+| 3            | `rbycustomer` | Index table data using customer acct | When grouping rewards balances by customer acct|
+| 4            | `rbygroupids` | Index data by customer acct & deal symbol | Creates a unique key for each customer account and deal symbol |
+
+The cleos commands used to fetch data from rewards table are quite similar to the commands used when fetching data from milestones table. The only difference is the table name. 
+
+**By Deal**
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT> rewards --index 2 --key-type i64 --lower <DEAL_SYMBOL> --upper <DEAL_SYMBOL>
+```
+
+For example.
+
+`cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 2 --key-type i64 --lower ABC --upper ABC`
+
+Output.
+
+```
+{
+  "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 5
+    }
+  ],
+  "more": false
+}
+```
+
+**By Customer account**
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT> rewards --index 3 --key-type i64 --lower <CUSTOMER_ACCOUNT> --upper <CUSTOMER_ACCOUNT>
+```
+
+For example.
+
+```
+cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234
+```
+
+Output.
+
+```
+{
+  "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 5
+    }
+  ],
+  "more": false
+}
+```
+ 
+
+
