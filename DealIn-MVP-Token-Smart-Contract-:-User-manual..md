@@ -20,10 +20,20 @@
       * [Overview](#overview-2)
       * [Params](#params-2)
       * [Usage](#usage-2)
-
+    * [Redeem deal rewards](#redeem-deal-rewards)
+      * [Overview](#overview-3)
+      * [Params](#params-3)
+      * [Usage](#usage-3)
+    * [Start deal expiry timer](#start-deal-expiry-timer)
+      * [Overview](#overview-4)
+      * [Params](#params-4)
+      * [Usage](#usage-4)
+    * [Start deal rewards expiry timer](#start-deal-rewards-expiry-timer)
+      * [Overview](#overview-5)
+      * [Params](#params-5)
+      * [Usage](#usage-5)
 
 ***
-
 
 ### System requirements.
 
@@ -722,7 +732,7 @@ This action:
 * Burns all tokens held by the merchant account associated with the deal in question.
 * Sets the `is_deal_expired` flag for the specified deal. After the expiry, milestones for the specified deal cannot be granted to any customer account.
 * Executes a deferred transaction.
-* Sets the `deal_expiry_date` for that deal.
+* Sets the `deal_expiry_date` timestamp for that deal.
 
 ##### Overview.
 
@@ -776,7 +786,7 @@ Before initiating the `dexpirytimer` action, let's check the current issuer merc
   }
   ```
 
-* deal `ABC` tokens supply, expiry date and `is_deal_expired` flag.
+* deal `ABC` tokens supply, `deal_expiry_date` timestamp and `is_deal_expired` flag.
 
   `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
 
@@ -879,7 +889,8 @@ This action:
 * Destroys all rewards (unused) for the specified deal.
 * Burns deal loyalty tokens held by all customer accounts.
 * Sets `are_rewards_expired` flag.
-* Sets `rewards_expiry_date`.
+* Sets `rewards_expiry_date` timestamp for that deal.
+* Executes a deferred transaction.
 
 ##### Overview.
 
@@ -948,7 +959,7 @@ This example will use deal symbol `ABC` and customer accounts `customer1234` and
 
   `4000.0000 ABC`
 
-* deal `ABC` tokens `supply`, `rewards_expiry_date` and `are_rewards_expired` flag.
+* deal `ABC` tokens `supply`, `rewards_expiry_date` timestamp and `are_rewards_expired` flag.
 
   `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
 
@@ -1045,8 +1056,8 @@ Let's wait for 30 secs then, repeat the tests above.
 
 After the deal and rewards have expired:
 
-* `is_deal_expired` and `are_rewards_expired` must be set.
-* `deal_expiry_date` and `rewards_expiry_date` must have more recent timestamps as compared to `created_at`.
+* `is_deal_expired` and `are_rewards_expired` flags must be set.
+* `deal_expiry_date` and `rewards_expiry_date` timestamps must be set to more recent timestamps as compared to `created_at` timestamp.
 * `supply` must be zero.
 
 ##### NB:
