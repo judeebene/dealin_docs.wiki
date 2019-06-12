@@ -651,7 +651,7 @@ This transaction reduces:
 * `customer1234` token balance by `2 * 40 * 100.0000 ABC`.
 * `customer1234` rewards balance by `2`.
 
-Let's check the current rewards and token balances for customer account `customer1234` and deal's `ABC` total token supply. Compare the results below with the observations made above before executing the `redeemrewrds` transaction.
+Let's check the current rewards and token balances for customer account `customer1234` and deal `ABC` total token supply. Compare the results below with the observations made above before executing the `redeemrewrds` transaction.
 
 * `customer1234` token balance.
 
