@@ -716,7 +716,162 @@ Let's check the current rewards and token balances for customer account `custome
 
 > Action authenticated by the platform account to initiate a timer upon which all undistributed tokens and all granted milestones (not yet transformed into rewards) will de burnt.
 
-This action
+This action:
+* Destroys all milestones (undistributed) balances for the specified deal.
+* Burns tokens worth the total number of milestones destroyed multiplied by the value of each milestone point.
+* Burns all tokens held by the merchant account associated with the deal in question.
+* Sets the `is_deal_expired` flag for the specified deal. After the expiry, milestones for the specified deal cannot be granted to any customer account.
+* Executes a deferred transaction.
+* Sets the `deal_expiry_date` for that deal.
+
+##### Overview.
+
+| Action Name     | Dealin Docs Action Name        | Type                        |
+|:----------------|:-------------------------------|:----------------------------|
+| `dexpirytimer`  | `startDealRewardExpiryTimer()` | `Dln::Token::DexpiryTimer`  |
+
+##### Params.
+
+| Name                  | Type                 | Description                                                       |
+|:----------------------|:---------------------|:------------------------------------------------------------------|
+| `dealExpiry`          | `uint64_t`           | Number of seconds after which all undistributed tokens and milestones are burnt.                                     |
+| `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
+
+##### Usage.
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 dexpirytimer '[<TIMEOUT_IN_SECS>, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
+```
+
+For example.
+
+Before initiating the `dexpirytimer` action, let's check the current issuer merchant account balance (`ABC`), all milestone points balances for deal `ABC` and token balances for customer accounts (`ABC`) `customer1234` and `customer2345`.
+
+* merchant account balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 merchant1234 ABC`
+
+  Output.
+
+  `79000.0000 ABC`
+
+* undistributed milestones for deal `ABC`.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 2 --key-type i64 --upper ABC --lower ABC`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "id": 0,
+        "deal_symbol": "ABC",
+        "customer_acct": "customer1234",
+        "balance": 10
+      }
+    ],
+    "more": false
+  }
+  ```
+
+* deal `ABC` tokens supply, expiry date and `is_deal_expired` flag.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "92000.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 0,
+        "are_rewards_expired": 0,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "1970-01-01T00:00:00",
+        "rewards_expiry_date": "1970-01-01T00:00:00"
+      }
+    ],
+    "more": false
+  }
+  ```
+
+Let's start a timer upon which all undistributed tokens and all granted milestones (not yet transformed into rewards) will de burnt. The `dealExpiry` will be set to `30 secs`.
+
+`cleos --url http://node.dealin.io:1888 push action dealination2 dexpirytimer '[30, "ABC"]' -p dealination2@active`
+
+Output.
+
+```
+executed transaction: 417fed23ad81c91d828a665a5278554e95f2f30d7368279de6c51a556c087ec8  152 bytes  793 us
+#  dealination2 <= dealination2::dexpirytimer   {"dealExpiry":30,"dealSym":"ABC"}
+warning: transaction executed locally, but may not be confirmed by the network yet         ]
+```
+
+Let's wait for 30 secs then, repeat the tests above.
+
+
+* merchant account balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 merchant1234 ABC`
+
+  Output.
+
+  `Account balance not found`
+
+* undistributed milestones for deal `ABC`.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 2 --key-type i64 --upper ABC --lower ABC`
+
+  Output.
+
+  ```
+  {
+    "rows": [],
+    "more": false
+  }
+  ```
+
+* deal `ABC` tokens supply, expiry date and `is_deal_expired` flag.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "12000.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 1,
+        "are_rewards_expired": 0,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "2019-06-12T22:17:36",
+        "rewards_expiry_date": "1970-01-01T00:00:00"
+      }
+    ],
+    "more": false
+  }
+  ```
+
+The deal's token supply is at `12000.0000 ABC` because there are rewards that haven't been redeemed or burned.
+
+##### NB:
+
+* This transaction must be signed by the platform account, `dealination2`.
+* `dealSym` must be a valid symbol code and must represent an existent deal.
+* `dealExpiry` must be greater than / equal to zero.
+
+
+
 
 
 
