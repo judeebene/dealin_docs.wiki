@@ -160,7 +160,7 @@ Actions are ways of interacting with smart contracts deployed on EOS.IO blockcha
 ##### Usage
 
 ```
-cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> createdeal '["<MERCHANT_ACCOUNT>", <TOTAL_SUPPLY>, MILESTONES, NB_OF_TOKENS_IN_MILESTONE, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
+cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> createdeal '["<MERCHANT_ACCOUNT>", <TOTAL_SUPPLY>, <MILESTONES>, <NB_OF_TOKENS_IN_MILESTONE>, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
 ```
 
 For example.
@@ -252,7 +252,7 @@ Output.
 **using positional arguments**
 
 ```
-cleos --url http://node.dealin.io:1888 push action dealination2 grantdealmns '["<RECEIVER_CUSTOMER_ACCT>", "<LOYALTY_TOKEN_SYMBOL", <NB_OF_MILESTONE_POINTS]' -p <LOYALTY_TOKEN_ISSUER_MERCHANT_ACCT>@active
+cleos --url http://node.dealin.io:1888 push action dealination2 grantdealmns '["<RECEIVER_CUSTOMER_ACCT>", "<DEAL_SYMBOL>", <NB_OF_MILESTONE_POINTS>]' -p <LOYALTY_TOKEN_ISSUER_MERCHANT_ACCT>@active
 ```
 
 For example.
@@ -386,7 +386,7 @@ This action affects two customer token balance accounts (`from` to `to` EOS.IO a
 **using positional arguments**
 
 ```
-cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds '["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL", NB_OF_REWARDS]' -p <SENDER_CUSTOMER_ACCOUNT>@active
+cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds '["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL>", <NB_OF_REWARDS>]' -p <SENDER_CUSTOMER_ACCOUNT>@active
 ```
 
 For example.
@@ -574,7 +574,7 @@ This action affects three SC variables:
 **using positional arguments**
 
 ```
-cleos --url http://node.dealin.io:1888 push action dealination2 redeemrewrds '["<CUSTOMER_ACCOUNT>", "<DEAL_SYMBOL", <NB_OF_REWARDS>]' -p <CUSTOMER_ACCOUNT>@active
+cleos --url http://node.dealin.io:1888 push action dealination2 redeemrewrds '["<CUSTOMER_ACCOUNT>", "<DEAL_SYMBOL>", <NB_OF_REWARDS>]' -p <CUSTOMER_ACCOUNT>@active
 ```
 
 For example.
@@ -631,6 +631,84 @@ In this example, customer account `customer1234` and deal symbol `ABC` are used.
     "more": false
   }
   ```
+
+Let's redeem 2 rewards from customer account `customer1234`.
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 redeemrewrds '["customer1234", "ABC", 2]' -p customer1234@active
+```
+
+Output.
+
+```
+executed transaction: 6eb789273b2c80ee338df443d5fc9872e3096f5f120533642743b967ebb4692e  120 bytes  927 us
+#  dealination2 <= dealination2::redeemrewrds   {"customerAcct":"customer1234","dealSym":"ABC","nbRewards":2}
+warning: transaction executed locally, but may not be confirmed by the network yet         ]
+```
+
+This transaction reduces:
+* `ABC` total token supply by `2 * 40 * 100.0000 ABC`.
+* `customer1234` token balance by `2 * 40 * 100.0000 ABC`.
+* `customer1234` rewards balance by `2`.
+
+Let's check the current rewards and token balances for customer account `customer1234` and deal's `ABC` total token supply. Compare the results below with the observations made above before executing the `redeemrewrds` transaction.
+
+* `customer1234` token balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+    Output.
+
+    `9000.0000 ABC`
+
+* `customer1234` rewards balance.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234`
+
+    Output.
+
+    ```
+    {
+      "rows": [{
+          "id": 0,
+          "deal_symbol": "ABC",
+          "customer_acct": "customer1234",
+          "balance": 2
+        }
+      ],
+      "more": false
+    }
+    ```
+
+* deal `ABC` current total token supply.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "92000.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 0,
+        "are_rewards_expired": 0,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "1970-01-01T00:00:00",
+        "rewards_expiry_date": "1970-01-01T00:00:00"
+      }
+    ],
+    "more": false
+  }
+  ```
+
+
+
+
+
 
 
 
