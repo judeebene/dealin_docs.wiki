@@ -382,7 +382,7 @@ This action affects two customer token balance accounts (`from` to `to` EOS.IO a
 **using positional arguments**
 
 ```
-cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds ["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL", NB_OF_REWARDS] -p <SENDER_CUSTOMER_ACCOUNT>@active
+cleos --url http://node.dealin.io:1888 push action <PLATFORM_ACCOUNT> transferrwds '["<SENDER_CUSTOMER_ACCOUNT>", "<RECEIVER_CUSTOMER_ACCOUNT>", "DEAL_SYMBOL", NB_OF_REWARDS]' -p <SENDER_CUSTOMER_ACCOUNT>@active
 ```
 
 For example.
@@ -390,10 +390,158 @@ For example.
 In this example, 2 customer accounts, `customer1234` and `customer2345`, and deal `ABC` are used. Before pushing the action, lets check the current rewards and token balances for both accounts.
 
 * sender account : `customer1234`
-  * `ABC` token balance.
-. . .`cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
-. . .`21000.0000 ABC`
+  * `ABC` token balance
+
+    `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+    Output.
+
+    `21000.0000 ABC`
   * rewards balances.
+
+    `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234`
+
+    Output.
+
+    ``` 
+    {
+      "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 5
+     }],
+      "more": false
+    }
+    ```
+
+* receiver account : `customer2345`
+  * `ABC` token balance
+
+    `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer2345 ABC`
+
+    Output.
+
+    `No balance account found`
+  * rewards balances.
+
+    `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer2345 --upper customer2345`
+
+    Output.
+
+    ```
+    {
+     "rows": [],
+     "more": false
+    }
+    ```
+* `ABC` deal.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+       "supply": "100000.0000 ABC",
+       "max_supply": "100000.0000 ABC",
+       "issuer": "merchant1234",
+       "nb_tokens_in_milestone": "100.0000 ABC",
+       "milestones": 40,
+       "is_deal_expired": 0,
+       "are_rewards_expired": 0,
+       "created_at": "2019-06-08T22:44:12",
+       "deal_expiry_date": "1970-01-01T00:00:00",
+       "rewards_expiry_date": "1970-01-01T00:00:00"
+     }
+   ],
+   "more": false
+  }
+  ```
+
+
+Transfer 1 reward from customer account `customer1234` to customer account `customer2345`.
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 transferrwds '["customer1234", "customer2345", "ABC", 1]' -p customer1234@active
+```
+
+Output.
+
+```
+executed transaction: d1f6fa45446a6f452cbaaff11e46d9fd06e1e669bb32488a245a8ad95ca18e3e  128 bytes  1448 us
+#  dealination2 <= dealination2::transferrwds   {"from":"customer1234","to":"customer2345","dealSym":"ABC","nbRewards":1}
+#  dealination2 <= dealination2::transfer       {"from":"customer1234","to":"customer2345","quantity":"4000.0000 ABC","memo":"Rewards transferred"}
+#  customer1234 <= dealination2::transfer       {"from":"customer1234","to":"customer2345","quantity":"4000.0000 ABC","memo":"Rewards transferred"}
+#  customer2345 <= dealination2::transfer       {"from":"customer1234","to":"customer2345","quantity":"4000.0000 ABC","memo":"Rewards transferred"}
+warning: transaction executed locally, but may not be confirmed by the network yet         ]
+```
+
+The sender customer account token balance should be affected negatively by `1 * 40 * 100.0000 ABC`. On the other hand, the receiver customer account should have `1 * 40 * 100.0000 ABC` more tokens. Let's confirm.
+
+* sender account : `customer1234`
+  * `ABC` token balance
+
+    `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+    Output.
+
+    `17000.0000 ABC`
+  * rewards balances.
+
+    `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234`
+
+    Output.
+
+    ``` 
+    {
+      "rows": [{
+      "id": 0,
+      "deal_symbol": "ABC",
+      "customer_acct": "customer1234",
+      "balance": 4
+     }],
+      "more": false
+    }
+    ```
+
+* receiver account : `customer2345`
+  * `ABC` token balance
+
+    `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer2345 ABC`
+
+    Output.
+
+    `4000.0000 ABC`
+  * rewards balances.
+
+    `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer2345 --upper customer2345`
+
+    Output.
+
+    ```
+    {
+      "rows": [{
+          "id": 1,
+          "deal_symbol": "ABC",
+          "customer_acct": "customer2345",
+          "balance": 1
+        }
+      ],
+      "more": false
+    }
+    ```
+
+##### NB:
+
+* This transaction must be signed by the sender customer account (`from`).
+* `from` and `to` cannot be the same.
+* `from` and `to` must be existing valid EOS.IO accounts.
+* `dealSym` must be a valid symbol code.
+* `nbRewards` must be greater than zero.
+
+
 
 
 
