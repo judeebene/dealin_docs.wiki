@@ -16,6 +16,10 @@
       * [Overview](#overview-1)
       * [Params](#params-1)
       * [Usage](#usage-1)
+    * [Transfer deal rewards](#transfer-deal-rewards)
+      * [Overview](#overview-2)
+      * [Params](#params-2)
+      * [Usage](#usage-2)
 
 
 ***
@@ -406,12 +410,12 @@ In this example, 2 customer accounts, `customer1234` and `customer2345`, and dea
     ``` 
     {
       "rows": [{
-      "id": 0,
-      "deal_symbol": "ABC",
-      "customer_acct": "customer1234",
-      "balance": 5
+        "id": 0,
+        "deal_symbol": "ABC",
+        "customer_acct": "customer1234",
+        "balance": 5
      }],
-      "more": false
+     "more": false
     }
     ```
 
@@ -497,11 +501,11 @@ The sender customer account token balance should be affected negatively by `1 * 
     ``` 
     {
       "rows": [{
-      "id": 0,
-      "deal_symbol": "ABC",
-      "customer_acct": "customer1234",
-      "balance": 4
-     }],
+          "id": 0,
+          "deal_symbol": "ABC",
+          "customer_acct": "customer1234",
+          "balance": 4
+      }],
       "more": false
     }
     ```
