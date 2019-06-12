@@ -717,7 +717,7 @@ Let's check the current rewards and token balances for customer account `custome
 > Action authenticated by the platform account to initiate a timer upon which all undistributed tokens and all granted milestones (not yet transformed into rewards) will de burnt.
 
 This action:
-* Destroys all milestones (undistributed) balances for the specified deal.
+* Destroys all milestones points (undistributed) for the specified deal.
 * Burns tokens worth the total number of milestones destroyed multiplied by the value of each milestone point.
 * Burns all tokens held by the merchant account associated with the deal in question.
 * Sets the `is_deal_expired` flag for the specified deal. After the expiry, milestones for the specified deal cannot be granted to any customer account.
@@ -728,13 +728,13 @@ This action:
 
 | Action Name     | Dealin Docs Action Name        | Type                        |
 |:----------------|:-------------------------------|:----------------------------|
-| `dexpirytimer`  | `startDealRewardExpiryTimer()` | `Dln::Token::DexpiryTimer`  |
+| `dexpirytimer`  | `startDealExpiryTimer()`       | `Dln::Token::DexpiryTimer`  |
 
 ##### Params.
 
 | Name                  | Type                 | Description                                                       |
 |:----------------------|:---------------------|:------------------------------------------------------------------|
-| `dealExpiry`          | `uint64_t`           | Number of seconds after which all undistributed tokens and milestones are burnt.                                     |
+| `dealExpiry`          | `uint64_t`           | Number of seconds after which all undistributed tokens and milestones are burnt. |
 | `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
 
 ##### Usage.
@@ -837,7 +837,7 @@ Let's wait for 30 secs then, repeat the tests above.
   }
   ```
 
-* deal `ABC` tokens supply, expiry date and `is_deal_expired` flag.
+* deal `ABC` tokens `supply`, `deal_expiry_date` timestamp and `is_deal_expired` flag.
 
   `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
 
@@ -862,13 +862,201 @@ Let's wait for 30 secs then, repeat the tests above.
   }
   ```
 
-The deal's token supply is at `12000.0000 ABC` because there are rewards that haven't been redeemed or burned.
+The deal's token supply is at `12000.0000 ABC` because there are rewards that haven't been redeemed or burnt, yet.
 
 ##### NB:
 
 * This transaction must be signed by the platform account, `dealination2`.
 * `dealSym` must be a valid symbol code and must represent an existent deal.
 * `dealExpiry` must be greater than / equal to zero.
+
+#### Start deal rewards expiry timer.
+
+> Action authenticated by the platform account to initiate a timer upon which all unused rewards will de burnt.
+
+This action:
+
+* Destroys all rewards (unused) for the specified deal.
+* Burns deal loyalty tokens held by all customer accounts.
+* Sets `are_rewards_expired` flag.
+* Sets `rewards_expiry_date`.
+
+##### Overview.
+
+| Action Name     | Dealin Docs Action Name        | Type                        |
+|:----------------|:-------------------------------|:----------------------------|
+| `rexpirytimer`  | `startDealRewardExpiryTimer()` | `Dln::Token::RexpiryTimer`  |
+
+##### Params.
+
+| Name                  | Type                 | Description                                                       |
+|:----------------------|:---------------------|:------------------------------------------------------------------|
+| `dealRewardExpiry`    | `uint64_t`           | Number of seconds after which all unused rewards will be burnt.   |
+| `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
+
+##### Usage.
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 rexpirytimer '[<TIMEOUT_IN_SECS>, "<DEAL_SYMBOL>"]' -p <PLATFORM_ACCOUNT>@active
+```
+
+For example.
+
+This example will use deal symbol `ABC` and customer accounts `customer1234` and `customer2345`. Let's check all the rewards balances for this deal and token balances for `customer1234` and `customer2345`.
+
+* rewards balances.
+
+  ```
+  cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 2 --key-type i64 --lower ABC --upper ABC
+  ```
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "id": 0,
+        "deal_symbol": "ABC",
+        "customer_acct": "customer1234",
+        "balance": 2
+      },{
+        "id": 1,
+        "deal_symbol": "ABC",
+        "customer_acct": "customer2345",
+        "balance": 1
+      }
+    ],
+    "more": false
+  }
+  ```
+
+* `customer1234` token `ABC` balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+  Output.
+
+  `8000.0000 ABC`
+
+* `customer2345` token `ABC` balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer2345 ABC`
+
+  Output.
+
+  `4000.0000 ABC`
+
+* deal `ABC` tokens `supply`, `rewards_expiry_date` and `are_rewards_expired` flag.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "12000.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 1,
+        "are_rewards_expired": 0,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "2019-06-12T22:17:36",
+        "rewards_expiry_date": "1970-01-01T00:00:00"
+      }
+    ],
+    "more": false
+  }
+  ```
+
+Let's start a timer upon which all unused rewards will de burnt. The `dealRewardExpiry` will be set to 30 secs.
+
+`cleos --url http://node.dealin.io:1888 push action dealination2 rexpirytimer '[30, "ABC"]' -p dealination2@active`
+
+Output.
+
+```
+executed transaction: c092a34ef52c3ba2db4b4f377864de2272c1255f2a45f2faaf3a042269023428  152 bytes  870 us
+#  dealination2 <= dealination2::rexpirytimer   {"dealRewardExpiry":30,"dealSym":"ABC"}
+warning: transaction executed locally, but may not be confirmed by the network yet         ]
+```
+
+Let's wait for 30 secs then, repeat the tests above.
+
+* rewards balances.
+
+  ```
+  cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 2 --key-type i64 --lower ABC --upper ABC
+  ```
+
+  Output.
+
+  ```
+  {
+    "rows": [],
+    "more": false
+  }
+  ```
+
+* `customer1234` token `ABC` balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+  Output.
+
+  `Account balance not found`
+
+* `customer2345` token `ABC` balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer2345 ABC`
+
+  Output.
+
+  `Account balance not found`
+
+* deal `ABC` tokens `supply`, `rewards_expiry_date` timestamp and `are_rewards_expired` flag.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "0.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 1,
+        "are_rewards_expired": 1,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "2019-06-12T22:17:36",
+        "rewards_expiry_date": "2019-06-12T22:57:03"
+      }
+    ],
+    "more": false
+  }
+  ```
+
+After the deal and rewards have expired:
+
+* `is_deal_expired` and `are_rewards_expired` must be set.
+* `deal_expiry_date` and `rewards_expiry_date` must have more recent timestamps as compared to `created_at`.
+* `supply` must be zero.
+
+##### NB:
+
+* This transaction must be signed by the platform account, `dealination2`.
+* `dealSym` must be a valid symbol code and must represent an existent deal.
+* `dealRewardExpiry` must be greater than / equal to zero.
+
+  
+
 
 
 
