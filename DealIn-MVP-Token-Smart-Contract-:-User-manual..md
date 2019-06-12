@@ -548,7 +548,7 @@ The sender customer account token balance should be affected negatively by `1 * 
 
 #### Redeem deal rewards. 
 
-> Action authenticated by a customer account to transfer reward tokens tokens back to the merchant account. These tokens are burnt in consequence.
+> Action authenticated by a customer account to transfer reward tokens back to the merchant account. These tokens are burnt in consequence.
 
 This action affects three SC variables:
 * The token balance for the customer account that signs the transaction.
@@ -704,6 +704,19 @@ Let's check the current rewards and token balances for customer account `custome
     "more": false
   }
   ```
+
+##### NB:
+
+* This transaction is signed by `customerAcct`.
+* `nbRewards` must be greater than zero.
+* `customerAcct` must be an existing valid EOS.IO account.
+* `dealSym` must be a valid symbol code.
+
+#### Start deal expiry timer.
+
+> Action authenticated by the platform account to initiate a timer upon which all undistributed tokens and all granted milestones (not yet transformed into rewards) will de burnt.
+
+This action
 
 
 
