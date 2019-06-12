@@ -1,1 +1,1 @@
-Welcome to the dealin_docs wiki!
+Welcome to the dealin docs wiki!
