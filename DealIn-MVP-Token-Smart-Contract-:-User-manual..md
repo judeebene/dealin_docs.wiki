@@ -546,6 +546,91 @@ The sender customer account token balance should be affected negatively by `1 * 
 * `nbRewards` must be greater than zero.
 
 
+#### Redeem deal rewards. 
+
+> Action authenticated by a customer account to transfer reward tokens tokens back to the merchant account. These tokens are burnt in consequence.
+
+This action affects three SC variables:
+* The token balance for the customer account that signs the transaction.
+* The rewards balance for the customer account that signs the transaction.
+* The total token supply for the deal.
+
+##### Overview.
+
+| Action Name     | Dealin Docs Action Name | Type                        |
+|:----------------|:------------------------|:----------------------------|
+| `redeemrewrds`  | `redeemDealReward()`    | `Dln::Token::RedeemRewrds`  |
+
+##### Params
+
+| Name                  | Type                 | Description                                                       |
+|:----------------------|:---------------------|:------------------------------------------------------------------|
+| `customerAcct`        | `eosio::name`        | Participant customer account.                                     |
+| `dealSym`             | `eosio::symbol_code` | Symbol of the loyalty token                                       |
+| `nbRewards`           | `uint64_t`           | Number of rewards to be redeemed.                                 |
+
+##### Usage
+
+**using positional arguments**
+
+```
+cleos --url http://node.dealin.io:1888 push action dealination2 redeemrewrds '["<CUSTOMER_ACCOUNT>", "<DEAL_SYMBOL", <NB_OF_REWARDS>]' -p <CUSTOMER_ACCOUNT>@active
+```
+
+For example.
+
+In this example, customer account `customer1234` and deal symbol `ABC` are used. Before pushing the action, lets check the current rewards and token balances for customer account `customer1234` and deal's `ABC` total token supply.
+
+* `customer1234` token balance.
+
+  `cleos --url http://node.dealin.io:1888 get currency balance dealination2 customer1234 ABC`
+
+    Output.
+
+    `17000.0000 ABC`
+
+* `customer1234` rewards balance.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234`
+
+    Output.
+
+    ```
+    {
+       "rows": [{
+           "id": 0,
+           "deal_symbol": "ABC",
+           "customer_acct": "customer1234",
+           "balance": 4
+       }],
+       "more": false
+    }
+    ```
+
+* deal `ABC` current total token supply.
+
+  `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
+
+  Output.
+
+  ```
+  {
+    "rows": [{
+        "supply": "100000.0000 ABC",
+        "max_supply": "100000.0000 ABC",
+        "issuer": "merchant1234",
+        "nb_tokens_in_milestone": "100.0000 ABC",
+        "milestones": 40,
+        "is_deal_expired": 0,
+        "are_rewards_expired": 0,
+        "created_at": "2019-06-08T22:44:12",
+        "deal_expiry_date": "1970-01-01T00:00:00",
+        "rewards_expiry_date": "1970-01-01T00:00:00"
+      }
+    ],
+    "more": false
+  }
+  ```
 
 
 
