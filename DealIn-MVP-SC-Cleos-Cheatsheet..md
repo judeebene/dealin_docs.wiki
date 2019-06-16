@@ -8,10 +8,10 @@
 
 ***
 
-#### View table data.
+### View table data.
 `cleos --url http://node.dealin.io:1888 get table`
 
-**positionals**
+_**positionals**_
 
 | Name             | Type               |
 |:-----------------|:-------------------|
@@ -25,7 +25,7 @@ full cleos command for viewing table data.
 
 Use `dealination2` as the PLATFORM_ACCOUNT.
 
-##### Accounts table.
+#### Accounts table.
 
 | Actual Multi-Index table name | Scope                                                                            |
 |:------------------------------|:---------------------------------------------------------------------------------|
@@ -35,7 +35,7 @@ Use `dealination2` as the PLATFORM_ACCOUNT.
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 `cleos --url http://node.dealin.io:1888 get table dealination2 merchant1234 accounts`
 
@@ -55,7 +55,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
@@ -89,7 +89,7 @@ const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
 
 
 
-##### Deals table.
+#### Deals table.
 
 | Actual Multi-Index table name | Scope         |
 |:------------------------------|:--------------|
@@ -99,7 +99,7 @@ const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
 
@@ -124,7 +124,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
@@ -145,7 +145,7 @@ const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
 )();
 ```
 
-##### Milestones table.
+#### Milestones table.
 
 | Actual Multi-Index table name | Scope            |
 |:------------------------------|:-----------------|
@@ -176,7 +176,7 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 2 --key-type i64 --lower ABC --upper ABC`
 
@@ -194,7 +194,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
@@ -232,7 +232,7 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 ```
 cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 3 --key-type i64 --lower customer1234 --upper customer1234
@@ -253,7 +253,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
@@ -283,7 +283,7 @@ const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
 )();
 ```
 
-##### Rewards table.
+#### Rewards table.
 
 | Actual Multi-Index table name | Scope            |
 |:------------------------------|:-----------------|
@@ -313,7 +313,7 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 2 --key-type i64 --lower ABC --upper ABC`
 
@@ -332,7 +332,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
@@ -370,7 +370,7 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
-**Using cleos**
+_**Using cleos**_
 
 ```
 cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234
@@ -391,7 +391,7 @@ Output.
 }
 ```
 
-**Using eosjs**
+_**Using eosjs**_
 
 ```
 const { JsonRpc } = require('eosjs');
