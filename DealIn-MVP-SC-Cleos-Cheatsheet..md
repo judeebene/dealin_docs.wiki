@@ -35,6 +35,8 @@ Use `dealination2` as the PLATFORM_ACCOUNT.
 
 For example.
 
+**Using cleos**
+
 `cleos --url http://node.dealin.io:1888 get table dealination2 merchant1234 accounts`
 
 Output.
@@ -53,6 +55,40 @@ Output.
 }
 ```
 
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+// Method 1
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "merchant1234",          // account that owns the data - valid EOS.IO account
+		table: "accounts",              // table name
+		limit: 100,
+		reverse: false,
+		show_payer: false
+	});
+
+	console.log(res);
+}
+)();
+
+// Method 2
+( async () => {
+
+	const res = await rpc.get_currency_balance("dealination2", "merchant1234");
+	console.log(res);
+})();
+```
+
+
+
 ##### Deals table.
 
 | Actual Multi-Index table name | Scope         |
@@ -62,6 +98,8 @@ Output.
 `cleos --url http://node.dealin.io:1888 get table dealination2 <SCOPE> stat`
 
 For example.
+
+**Using cleos**
 
 `cleos --url http://node.dealin.io:1888 get table dealination2 ABC stat`
 
@@ -84,6 +122,27 @@ Output.
   ],
   "more": false
 }
+```
+
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "ABC",                   // deal symbol
+                table: "stat",                  // table name
+	});
+
+	console.log(res);
+}
+)();
 ```
 
 ##### Milestones table.
@@ -117,6 +176,8 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
+**Using cleos**
+
 `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 2 --key-type i64 --lower ABC --upper ABC`
 
 Output.
@@ -133,6 +194,36 @@ Output.
 }
 ```
 
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "dealination2",          // account that owns the data - Dealin Platfrom Acct
+		table: "milestones",            // table name
+		table_key: "",                  // key name - leave blank
+		lower_bound: "ABC",
+		upper_bound: "ABC",
+		limit: 10,
+		key_type: "i64",
+                index_position: "2",             // 'mbysymbol' secondary key
+		encode_type: "dec",
+		reverse: false,
+		show_payer: false
+	});
+
+	console.log(res);
+}
+)();
+```
+
 **By Customer account**
 
 ```
@@ -140,6 +231,8 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 ```
 
 For example.
+
+**Using cleos**
 
 ```
 cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 milestones --index 3 --key-type i64 --lower customer1234 --upper customer1234
@@ -158,6 +251,36 @@ Output.
   ],
   "more": false
 }
+```
+
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "dealination2",          // account that owns the data - Dealin Platfrom Acct
+		table: "milestones",            // table name
+		table_key: "",                  // key name - leave blank
+		lower_bound: "customer1234",
+		upper_bound: "customer1234",
+		limit: 10,
+		key_type: "i64",               
+		index_position: "3",             // 'mbycustomer' secondary key
+		encode_type: "dec",
+		reverse: false,
+		show_payer: false
+	});
+
+	console.log(res);
+}
+)();
 ```
 
 ##### Rewards table.
@@ -190,6 +313,8 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 
 For example.
 
+**Using cleos**
+
 `cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 2 --key-type i64 --lower ABC --upper ABC`
 
 Output.
@@ -207,6 +332,36 @@ Output.
 }
 ```
 
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "dealination2",          // account that owns the data - Dealin Platfrom Acct
+		table: "rewards",               // table name
+		table_key: "",                  // key name - leave blank
+		lower_bound: "ABC",
+		upper_bound: "ABC",
+		limit: 10,
+		key_type: "i64",               
+		index_position: "2",             // 'rbysymbol' secondary key
+		encode_type: "dec",
+		reverse: false,
+		show_payer: false
+	});
+
+	console.log(res);
+}
+)();
+```
+
 **By Customer account**
 
 ```
@@ -214,6 +369,8 @@ cleos --url http://node.dealin.io:1888 get table dealination2 <PLATFORM_ACCOUNT>
 ```
 
 For example.
+
+**Using cleos**
 
 ```
 cleos --url http://node.dealin.io:1888 get table dealination2 dealination2 rewards --index 3 --key-type i64 --lower customer1234 --upper customer1234
@@ -232,6 +389,36 @@ Output.
   ],
   "more": false
 }
+```
+
+**Using eosjs**
+
+```
+const { JsonRpc } = require('eosjs');
+const fetch = require('node-fetch');
+
+const rpc = new JsonRpc('http://node.dealin.io:1888', { fetch });
+
+(async () => {
+	const res = await rpc.get_table_rows({
+		json: true,
+		code: "dealination2",           // platform account
+		scope: "dealination2",          // account that owns the data - Dealin Platfrom Acct
+		table: "rewards",               // table name
+		table_key: "",                  // key name - leave blank
+		lower_bound: "customer1234",
+		upper_bound: "customer1234",
+		limit: 10,
+		key_type: "i64",               
+		index_position: "3",             // 'rbycustomer' secondary key
+		encode_type: "dec",
+		reverse: false,
+		show_payer: false
+	});
+
+	console.log(res);
+}
+)();
 ```
  
 
