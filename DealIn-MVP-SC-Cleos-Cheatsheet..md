@@ -101,7 +101,7 @@ The platform account will always be the SCOPE in the case of the `milestones` ta
 There is one problem with scoping table data using the platform account: there will always be one scope, hence, the command above pulls all milestone balances for all customer accounts. I added 3 more `indexes` to address that
 problem.
 
-| Index number | Secondary key name    | Description                          | Usage                                    |
+| Secondary key number (used by `cleos`) | Secondary key name (used by `eosjs`)    | Description                          | Usage                                    |
 |:-------------|:--------------|:-------------------------------------|:-----------------------------------------|
 | 2            | `mbysymbol`   | Index table data using deal symbol.  | When grouping milestone balances by deal |
 | 3            | `mbycustomer` | Index table data using customer acct | When grouping milestone balances by customer acct|
@@ -174,7 +174,7 @@ The milestones and the rewards tables are implemented in the same way in that, d
 
 But just like in the case of milestones table data, this command pulls all rewards balances for all customer accounts. The table below provides a brief description of the secondary keys for table rewards.
 
-| Index number | Secondary key name    | Description                          | Usage                            |
+| Secondary key number (used by `cleos`) | Secondary key name (used by `eosjs`)    | Description                          | Usage                            |
 |:-------------|:--------------|:-------------------------------------|:-----------------------------------------|
 | 2            | `rbysymbol`   | Index table data using deal symbol.  | When grouping rewards balances by deal   |
 | 3            | `rbycustomer` | Index table data using customer acct | When grouping rewards balances by customer acct|
