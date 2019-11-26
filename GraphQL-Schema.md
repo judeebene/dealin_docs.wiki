@@ -99,15 +99,7 @@
 	date: AWSDateTime
 }
 
-### union SearchResult = 
-        Business | Merchant
 
-### type Topic {
-	topicId: ID!
-	topicName: String!
-	topicArn: String!
-	merchantId: String!
-}
 
 ### type Transaction {
 	id: ID
@@ -135,10 +127,7 @@
 	eosAccountName: String!
 }
 
-### enum targetCustomerType {
-	unknown
-	existingCustomer
-}
+
 
 ### enum businessCategory {
 	finance
